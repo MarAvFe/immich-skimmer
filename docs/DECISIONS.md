@@ -24,6 +24,7 @@ Format: reading taken — reason — how to change.
 - **Install = an nginx container in front of Immich (`deploy/`), not instructions per proxy** — one tested path that works behind any HTTPS proxy, and it also solves the button on cofre (stock Caddy can't rewrite pages). The dev stack mounts the same `deploy/nginx.conf`, so the tests cover what users install. — Users who want no button remove the 2 marked lines in `deploy/nginx.conf`.
 - **List on awesome.immich.app (Immich's own list), not tlwhittaker/awesome-immich** — the latter had no merges since 2026-01-09 and 19 open PRs. Tagged `Vibe-Coded`, as their reviewers require. — Entry text lives in `docs/my-voice.md` (not committed).
 - **MIT licence, copyright "Marcello Avila"** — owner's default licence. — `LICENSE`.
+- **Immich side in its own repo, `immich-skimmer`, split from `skimmer` (the web folder tool)** — owner: the web README was perfect and the Immich material made it worse; they are different audiences. The page here keeps the folder code too (one file, same swipes), but its README is Immich-only. — The web repo is MarAvFe/skimmer; the blog hosts the web version.
 
 ## Open
 
