@@ -1,0 +1,7 @@
+{
+  "name": "quit-dev",
+  "private": true,
+  "description": "Dev tools for QUIT: seed and test a throwaway local Immich.",
+  "type": "module",
+  "devDependencies": { "playwright-core": "1.65.2" }
+}

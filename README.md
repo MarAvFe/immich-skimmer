@@ -1,64 +1,94 @@
-QUIT
-====
+Skimmer
+=======
 
-QUick Image Tagger. Flip through a folder of screenshots/pictures and sort each one into `keep/` or `delete/`. Files are only moved while you sort; nothing is deleted until you finish the folder and confirm.
+Swipe through photos: right to keep, left to delete. Works on an [Immich](https://immich.app) album or on a folder on your computer.
+Nothing is deleted while you swipe; at the end you confirm once, and with Immich the deletes go to the Immich trash.
 
-**Use it now: [blog.marcelloavila.com/tools/quit](https://blog.marcelloavila.com/tools/quit/)** (Chrome or Edge, desktop or Android).
+<!-- MY-VOICE: readme-why (see docs/my-voice.md) -->
+
+## With Immich
 
 <p>
-  <img src="docs/screenshot-mobile.jpg" alt="QUIT on a phone, mid-swipe to keep" height="420">
-  <img src="docs/screenshot-desktop.jpg" alt="QUIT on desktop" height="420">
+  <img src="docs/screenshot-immich-album.png" alt="An Immich album with the Quick delete button bottom-right" width="420">
+  <img src="docs/screenshot-immich-skimmer.png" alt="Skimmer sorting that album, styled like Immich" width="420">
 </p>
 
-<sub>Sample photos in the screenshots are from <a href="https://unsplash.com">Unsplash</a> (Unsplash License).</sub>
+Open an album in Immich and press **Quick delete** (bottom-right). Skimmer opens on that album, styled like Immich (light or
+dark, as Immich is set), already logged in as you. Or open `/skimmer/` on your Immich address and pick an album there, or all your photos.
 
-## Run
+- **Keep** adds the photo or video to an album called **Skimmer keep**; **Delete** adds it to **Skimmer delete**. Undo takes it out again.
+- When you finish and confirm, what you marked delete in this session goes to the **Immich trash**, where you can still restore it.
+  Skimmer never deletes anything for good.
+- Anything already in Skimmer keep or Skimmer delete isn't shown again, so you can stop and carry on later.
+- Only your own photos and videos are shown (not ones shared with you). Videos play muted in the card.
+- It uses only Immich's public API, as you, with your login. No API key, no database access.
 
-Use the [hosted version](https://blog.marcelloavila.com/tools/quit/), or open `index.html` in **Chrome or Edge** (desktop or Android). One file, no install, no server. Firefox and Safari can't write to local folders, so they get a notice instead.
+Tested with Immich **v3.4.2**.
 
-Pick a folder (top-left). It shows the folder's `.png`, `.jpg`, `.jpeg` and `.gif` files (not subfolders).
+### Install
+
+Skimmer is a small nginx container that sits in front of Immich: it passes everything through to Immich, serves Skimmer at
+`/skimmer/` on the same address, and adds the Quick delete button to album pages.
+
+1. Next to the `docker-compose.yml` you run Immich with: `git clone https://github.com/MarAvFe/skimmer`
+2. Add the `skimmer` service from [deploy/compose.example.yml](deploy/compose.example.yml) to that compose file, then `docker compose up -d`.
+3. Open Immich through port **2284** instead of 2283. If you have an HTTPS reverse proxy (Caddy, Traefik, nginx…), point it at
+   `skimmer:80` / port 2284 instead of at Immich.
+
+Update with `git pull` in the `skimmer` folder; no restart needed. To drop the button but keep `/skimmer/`, remove the two
+marked lines in [deploy/nginx.conf](deploy/nginx.conf). To remove Skimmer, delete the service and point back at Immich.
+
+The button is added to Immich's pages by that proxy (Immich has no way for add-ons to add buttons). If an Immich update changes
+its pages, the worst case is that the button disappears; `/skimmer/` keeps working.
+
+## With a folder
+
+Use the hosted version at **[blog.marcelloavila.com/tools/quit](https://blog.marcelloavila.com/tools/quit/)**, or open `index.html` in
+**Chrome or Edge** (desktop or Android). One file, no install, no server. Firefox and Safari can't write to local folders, so they get a notice instead.
+
+<p>
+  <img src="docs/screenshot-mobile.jpg" alt="Skimmer on a phone, mid-swipe to keep" height="420">
+  <img src="docs/screenshot-desktop.jpg" alt="Skimmer on desktop" height="420">
+</p>
+
+<sub>Sample photos in these screenshots are from <a href="https://unsplash.com">Unsplash</a> (Unsplash License).</sub>
+
+Pick a folder (top-left). It shows the folder's `.png`, `.jpg`, `.jpeg` and `.gif` files (not subfolders). Keep moves a picture
+into `keep/`, Delete into `delete/`. If either already holds a file with the same name, the move is refused and nothing is overwritten.
+
+After the last picture, or when you press Stop and confirm, Skimmer asks **All done! Do you want to DELETE?** (Yes / No / I'm not
+sure). Yes asks for one more confirmation with the count, then permanently deletes the pictures you marked delete in this session
+(browsers have no recycle bin; other files already in `delete/` are left alone), moves the kept ones back, and removes `keep/` and
+`delete/` if they're empty. No / Not now / Esc leaves everything in `keep/` and `delete/`.
+
+On a phone, folder access needs `https://` or `localhost`, so use the hosted version in Chrome for Android.
+
+## Controls
 
 | Do | Key | Action |
 |----|-----|--------|
-| Swipe right / ♥ | `K` | Keep: move into `keep/` |
-| Swipe left / ✕ | `D` | Delete: move into `delete/` |
-| Tap left half of picture | `F` | Back |
-| Tap right half of picture | `J` | Next (skip) |
-| ↶ | `Z` | Undo the last keep/delete (as far back as you like) |
-| ⤢ | `V` | Open full size in a new tab, to zoom |
-| 📁 | `B` | Pick folder |
-| ■ (top) | `S` | Stop: end early (unsorted pictures stay put) and get the same delete question as when done |
+| Swipe right / ♥ | `K` | Keep |
+| Swipe left / ✕ | `D` | Delete |
+| Tap left half of the picture | `F` | Back |
+| Tap right half of the picture | `J` | Next (skip) |
+| ↶ | `Z` | Undo the last keep/delete, as far back as you like |
+| ⤢ | `V` | Open full size (with Immich: in Immich's viewer) |
+| 📁 | `B` | Pick a folder or album |
+| ■ (top) | `S` | Stop: end early and get the same delete question as when done |
+| ← (Immich only) | `Q` | Back to Immich |
 
 Keys can be remapped in Settings (top-right); they're saved in the browser.
 
-If `keep/` or `delete/` already holds a file with the same name, the move is refused and nothing is overwritten.
+## About
 
-### Finishing a folder
+Made by Marcello Avila, largely written with an AI coding assistant (Claude) and tested by hand and by the self-tests in
+[DEVELOPING.md](DEVELOPING.md). MIT licence.
 
-After the last picture, or when you press Stop and confirm, QUIT asks **All done! Do you want to DELETE?** (Yes / No / I'm not sure). Yes, or DELETE from the "I'm not sure" explanation, asks for one more confirmation with the count, then:
+The folder version's look is neo-brutalism, after lesson 04 of [Brutalist Substyles](https://www.brutalistwebdesign.com/pdf/brut111.pdf);
+inside Immich it follows Immich's own design.
 
-- permanently deletes the pictures you marked delete in this session (other files already in `delete/` are left alone; browsers have no recycle bin),
-- moves the kept pictures back into the original folder,
-- removes `keep/` and `delete/` if they ended up empty.
+### History
 
-No / Not now / Esc leaves everything in `keep/` and `delete/`.
-
-## On a phone
-
-The browser only allows folder access on `https://` or `localhost`, so a plain LAN address (`http://192.168.x.x`) won't work. Use the [hosted version](https://blog.marcelloavila.com/tools/quit/) in Chrome for Android.
-
-## Self-test
-
-Serve the folder (`python3 -m http.server`) and open `http://localhost:8000/#selftest`. It runs in the browser's private storage, never on your files, and shows `SELFTEST PASS` or what failed.
-
-## Style
-
-Neo-brutalism, after lesson 04 of [Brutalist Substyles](https://www.brutalistwebdesign.com/pdf/brut111.pdf): flat loud colors, thick black outlines, hard offset shadows, simple interface, minimal motion (and none with `prefers-reduced-motion`).
-
-## History
-
-### Old QUIT
-
-The first version was a Python/Tkinter window with a row of buttons; this repo started as that.
+Skimmer was called QUIT (QUick Image Tagger). The first version was a Python/Tkinter window with a row of buttons; this repo started as that.
 
 ![Old QUIT](docs/old-quit.png)

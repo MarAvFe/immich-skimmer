@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QUIT</title>
+<title>Skimmer</title>
 <style>
   /* Neo-brutalism: flat loud colors, thick black outlines, hard offset shadows, little motion. */
   :root {
@@ -57,7 +57,7 @@
     touch-action: none; user-select: none; transition: transform var(--fly) ease-out;
   }
   #under { background: var(--pink); transform: rotate(-3deg) scale(.95); }
-  .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: scale-down; pointer-events: none; }
+  .card img, .card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: scale-down; pointer-events: none; }
   #card { cursor: grab; }
   #card:active { cursor: grabbing; }
   #msg { position: absolute; margin: var(--gap); font-size: clamp(20px, 5vw, 34px); text-align: center; text-transform: uppercase; }
@@ -105,6 +105,66 @@
   #reset { background: var(--orange); }
   dialog form button.calm { background: var(--cyan); }
   dialog form button.danger { background: var(--danger); }
+  [hidden] { display: none !important; } /* buttons are display:grid, which would beat the hidden attribute */
+  #albums { display: grid; gap: 8px; max-height: 55dvh; overflow: auto; margin-bottom: var(--gap); padding: 4px 8px 8px 4px; }
+  #albums button { display: flex; justify-content: space-between; gap: var(--gap); padding: 10px 14px; text-align: left; box-shadow: 3px 3px 0 var(--ink); }
+  #albums small { font: 600 12px var(--mono); opacity: .7; white-space: nowrap; }
+
+  /* ---- Immich look: used when Skimmer is served from an Immich server, so it feels like part of Immich.
+     Colors follow Immich's web theme (primary #4250af light / #adcbfa dark); `html.dark` mirrors Immich's own setting. */
+  html.immich {
+    --im-bg: #fff; --im-fg: #000; --im-surface: #f3f4f6; --im-hover: #e5e7eb; --im-primary: #4250af; --im-on-primary: #fff;
+    --im-danger: #dc2626; --im-on-danger: #fff; --im-muted: #6b7280; --im-shadow: 0 8px 24px rgb(0 0 0 / .15);
+    --radius: 16px; --font: "Google Sans", Overpass, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --big: 64px; --small: 48px; --bar: 44px; --fly: 220ms;
+    color-scheme: light;
+  }
+  html.immich.dark {
+    --im-bg: #000; --im-fg: #e5e7eb; --im-surface: #212121; --im-hover: #2f2f2f; --im-primary: #adcbfa; --im-on-primary: #000;
+    --im-danger: #f87171; --im-on-danger: #000; --im-muted: #9ca3af; --im-shadow: 0 8px 24px rgb(0 0 0 / .6);
+    color-scheme: dark;
+  }
+  .immich body { background: var(--im-bg); color: var(--im-fg); font: 500 15px/1.4 var(--font); }
+  .immich header { grid-template-columns: var(--bar) var(--bar) 1fr var(--bar) var(--bar); }
+  .immich button { border: 0; border-radius: 9999px; box-shadow: none; background: transparent; color: var(--im-fg); transition: background-color 150ms; }
+  .immich button:hover { transform: none; box-shadow: none; background: var(--im-hover); }
+  .immich button:active { transform: none; }
+  .immich button:focus-visible { outline: 2px solid var(--im-primary); outline-offset: 2px; }
+  .immich button:disabled { background: transparent; color: var(--im-muted); opacity: .5; }
+  .immich button svg { width: 24px; height: 24px; }
+  .immich #status { transform: none; border: 0; box-shadow: none; background: none; text-transform: none; padding: 0 8px; }
+  .immich #count { font-weight: 600; font-size: 16px; }
+  .immich #name { font: 400 12px var(--font); color: var(--im-muted); }
+  .immich .card { border: 0; box-shadow: none; background: var(--im-surface); border-radius: var(--radius); inset: 0; }
+  .immich #under { background: var(--im-surface); transform: scale(.96); opacity: .5; }
+  .immich #msg { font: 500 18px/1.4 var(--font); text-transform: none; color: var(--im-muted); }
+  .immich #msg a { color: var(--im-primary); }
+  .immich .stamp { border: 0; box-shadow: var(--im-shadow); border-radius: 9999px; font: 600 18px var(--font); padding: 8px 20px; }
+  .immich #stamp-keep { background: var(--im-primary); color: var(--im-on-primary); transform: none; }
+  .immich #stamp-delete { background: var(--im-danger); color: var(--im-on-danger); transform: none; }
+  .immich #spinner { border: 0; box-shadow: var(--im-shadow); border-radius: 9999px; background: var(--im-surface); text-transform: none; font-weight: 500; }
+  .immich #spinner span { border-radius: 50%; background: none; border: 3px solid var(--im-primary); border-right-color: transparent; }
+  .immich footer button { background: var(--im-surface); }
+  .immich footer button:hover { background: var(--im-hover); }
+  .immich footer [data-act=keep]:not(:disabled) { background: var(--im-primary); color: var(--im-on-primary); }
+  .immich footer [data-act=delete]:not(:disabled) { background: var(--im-danger); color: var(--im-on-danger); }
+  .immich footer button:not(:disabled):hover { filter: brightness(1.08); }
+  .immich [data-act=folder], .immich #open-settings, .immich [data-act=stop] { background: transparent; }
+  .immich dialog { border: 0; border-radius: 24px; box-shadow: var(--im-shadow); background: var(--im-bg); color: var(--im-fg); }
+  .immich.dark dialog { background: var(--im-surface); }
+  .immich dialog::backdrop { background: rgb(0 0 0 / .6); }
+  .immich dialog h2 { text-transform: none; font: 600 20px var(--font); color: var(--im-primary); }
+  .immich dialog p { font: 400 14px/1.5 var(--font); }
+  .immich dialog form button { padding: 8px 20px; font-weight: 600; background: var(--im-surface); }
+  .immich.dark dialog form button { background: var(--im-hover); }
+  .immich dialog form button.calm { background: var(--im-surface); }
+  .immich dialog form button.danger { background: var(--im-danger); color: var(--im-on-danger); }
+  .immich #keymap button, .immich #albums button { box-shadow: none; border-radius: 12px; background: var(--im-surface); }
+  .immich #keymap button[aria-pressed=true] { background: var(--im-primary); color: var(--im-on-primary); }
+  .immich #albums button:hover, .immich #keymap button:hover { background: var(--im-hover); }
+  .immich #albums small { font: 400 12px var(--font); color: var(--im-muted); opacity: 1; }
+  .immich kbd { font: 600 12px var(--font); background: var(--im-hover); border: 0; border-radius: 6px; }
+  .immich #reset { background: var(--im-surface); }
 </style>
 </head>
 <body>
@@ -117,11 +177,21 @@
   <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
   <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14"/></symbol>
   <symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"><path d="M14 3h7v7M10 21H3v-7M21 3l-8 8M3 21l8-8"/></symbol>
+  <!-- Immich look: Material Design Icons (Apache 2.0), the set Immich's web app uses. -->
+  <symbol id="i-folder-im" viewBox="0 0 24 24" fill="currentColor"><path d="M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z"/></symbol>
+  <symbol id="i-settings-im" viewBox="0 0 24 24" fill="currentColor"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"/></symbol>
+  <symbol id="i-heart-im" viewBox="0 0 24 24" fill="currentColor"><path d="M12,21.35L10.55,20.03C5.4,15.36 2,12.27 2,8.5C2,5.41 4.42,3 7.5,3C9.24,3 10.91,3.81 12,4.84C13.09,3.81 14.76,3 16.5,3C19.58,3 22,5.41 22,8.5C22,12.27 18.6,15.36 13.45,20.03L12,21.35Z"/></symbol>
+  <symbol id="i-cross-im" viewBox="0 0 24 24" fill="currentColor"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"/></symbol>
+  <symbol id="i-undo-im" viewBox="0 0 24 24" fill="currentColor"><path d="M12.5,8C9.85,8 7.45,9 5.6,10.6L2,7V16H11L7.38,12.38C8.77,11.22 10.54,10.5 12.5,10.5C16.04,10.5 19.05,12.81 20.1,16L22.47,15.22C21.08,11.03 17.15,8 12.5,8Z"/></symbol>
+  <symbol id="i-stop-im" viewBox="0 0 24 24" fill="currentColor"><path d="M18,18H6V6H18V18Z"/></symbol>
+  <symbol id="i-expand-im" viewBox="0 0 24 24" fill="currentColor"><path d="M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z"/></symbol>
+  <symbol id="i-exit-im" viewBox="0 0 24 24" fill="currentColor"><path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"/></symbol>
 </svg>
 
 <header>
+  <button data-act="exit" hidden><svg><use href="#i-exit-im"/></svg></button>
   <button data-act="folder"><svg><use href="#i-folder"/></svg></button>
-  <div id="status"><span id="count">QUIT // QUICK IMAGE TAGGER</span><span id="name"></span></div>
+  <div id="status"><span id="count">SKIMMER // SWIPE TO SORT</span><span id="name"></span></div>
   <button data-act="stop"><svg><use href="#i-stop"/></svg></button>
   <button id="open-settings" aria-label="Settings" title="Settings"><svg><use href="#i-settings"/></svg></button>
 </header>
@@ -131,6 +201,7 @@
   <div id="spinner" role="status"><span></span>Working…</div>
   <div class="card" id="card">
     <img alt="" hidden>
+    <video muted loop playsinline hidden></video>
     <p id="msg"></p>
     <span class="stamp" id="stamp-keep">KEEP</span>
     <span class="stamp" id="stamp-delete">DELETE</span>
@@ -153,33 +224,69 @@
 
 <dialog id="ask"><h2></h2><p></p><form method="dialog"></form></dialog>
 
+<dialog id="pick"><h2>Sort which photos?</h2><div id="albums"></div><form method="dialog"><button class="calm">Cancel</button></form></dialog>
+
 <script>
 const $ = s => document.querySelector(s);
 const IMG = /\.(png|jpe?g|gif)$/i;
 const SWIPE = 0.25; // fraction of card width a drag must travel to count as keep/delete
 const TAP = 8;      // px of movement still treated as a tap
-// Default keys come from the original QUIT.
+// Immich albums that stand in for the keep/ and delete/ folders. Renaming them makes Skimmer forget
+// what it already sorted (photos in these albums are skipped on the next run).
+const IMMICH_ALBUMS = { keep: 'Skimmer keep', delete: 'Skimmer delete' };
+// Default keys come from the original QUIT, which Skimmer grew out of.
 const ACTIONS = {
-  folder: ['Pick folder', 'b'], back: ['Back', 'f'], next: ['Next', 'j'], keep: ['Keep', 'k'],
-  delete: ['Delete', 'd'], undo: ['Undo', 'z'], view: ['Open full size', 'v'], stop: ['Stop', 's'],
+  folder: ['Pick folder or album', 'b'], back: ['Back', 'f'], next: ['Next', 'j'], keep: ['Keep', 'k'],
+  delete: ['Delete', 'd'], undo: ['Undo', 'z'], view: ['Open full size', 'v'], stop: ['Stop', 's'], exit: ['Back to Immich', 'q'],
 };
 const DEFAULT_KEYS = Object.fromEntries(Object.entries(ACTIONS).map(([a, [, k]]) => [a, k]));
 let keys = { ...DEFAULT_KEYS };
-try { Object.assign(keys, JSON.parse(localStorage.getItem('quit.keys'))); } catch {}
+try { Object.assign(keys, JSON.parse(localStorage.getItem('quit.keys') /* key kept from QUIT, so saved keys survive the rename */)); } catch {}
 
-const card = $('#card'), img = $('#card img'), underImg = $('#under img'), msg = $('#msg');
-let dir = null, files = [], i = 0, total = 0, history = [], busy = false, listening = null, drag = null, note = '';
+const card = $('#card'), img = $('#card img'), vid = $('#card video'), underImg = $('#under img'), msg = $('#msg');
+// src: where pictures come from (folderSource or immichSource). files: what's left to sort, as that source's items.
+let src = null, files = [], i = 0, total = 0, history = [], busy = false, listening = null, drag = null, note = '';
+let immich = null; // null: not served by Immich; 'login': Immich but not logged in; otherwise the logged-in user
 
-// ---- file logic ----
-async function openDir(d) {
-  const found = [];
-  for await (const h of d.values()) if (h.kind === 'file' && IMG.test(h.name)) found.push(h);
-  found.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-  dir = d; files = found; total = found.length; i = 0; history = []; note = '';
+// ---- sorting, the same for every source ----
+async function open(s) {
+  const found = await s.list();
+  src = s; files = found; total = found.length; i = 0; history = []; note = '';
 }
 
 function step(d) { if (files.length) i = (i + d + files.length) % files.length; }
 
+async function swipe(tag, d) {
+  const h = files[i];
+  if (!h) return;
+  URL.revokeObjectURL(urls.get(h)); urls.delete(h); // release our read of the file before moving it; the card keeps the decoded image
+  // Fly the card off while the move runs (slow on Android and over the network). If it fails, render() brings the card back.
+  setStamp(d);
+  card.style.transition = '';
+  card.style.transform = `translate(${d * 150}%, 0) rotate(${d * 30}deg)`;
+  const flown = new Promise(r => setTimeout(r, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fly'))));
+  history.push([tag, await src.move(h, tag)]);
+  files.splice(i, 1);
+  if (i >= files.length) i = 0;
+  await flown;
+}
+
+async function undo() {
+  const last = history.at(-1);
+  if (!last) return false;
+  const back = await src.unmove(last[0], last[1]);
+  history.pop();
+  files.splice(i, 0, back);
+  return true;
+}
+
+async function cleanup() {
+  const r = await src.finish(history);
+  history = [];
+  return r;
+}
+
+// ---- local folder (File System Access API: Chrome/Edge) ----
 const exists = (d, name) => d.getFileHandle(name).then(() => true, () => false);
 
 // Never overwrites: refuses if the name is taken. Returns the handle at the new place.
@@ -205,70 +312,207 @@ async function moveTo(h, from, to) {
   return copy;
 }
 
-async function swipe(tag, d) {
-  const h = files[i];
-  if (!h) return;
-  URL.revokeObjectURL(urls.get(h)); urls.delete(h); // release our read of the file before moving it; the card keeps the decoded image
-  // Fly the card off while the file moves (slow on Android). If the move fails, render() brings the card back.
-  setStamp(d);
-  card.style.transition = '';
-  card.style.transform = `translate(${d * 150}%, 0) rotate(${d * 30}deg)`;
-  const flown = new Promise(r => setTimeout(r, parseFloat(getComputedStyle(document.body).getPropertyValue('--fly'))));
-  history.push([tag, await moveTo(h, dir, await dir.getDirectoryHandle(tag, { create: true }))]);
-  files.splice(i, 1);
-  if (i >= files.length) i = 0;
-  await flown;
-}
+const folderSource = dir => ({
+  name: dir.name,
+  async list() {
+    const found = [];
+    for await (const h of dir.values()) if (h.kind === 'file' && IMG.test(h.name)) found.push(h);
+    return found.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  },
+  label: h => h.name,
+  blob: h => h.getFile(),
+  view: (h, u) => window.open(u, '_blank'),
+  move: async (h, tag) => moveTo(h, dir, await dir.getDirectoryHandle(tag, { create: true })),
+  unmove: async (tag, h) => moveTo(h, await dir.getDirectoryHandle(tag), dir),
+  // End of a folder: permanently delete what was marked delete this session (never other files
+  // already in delete/), and move kept pictures back to the folder. Per-file errors don't stop the rest.
+  async finish(history) {
+    const r = { deleted: 0, kept: 0, failed: [] };
+    for (const [tag, h] of history) {
+      try {
+        const sub = await dir.getDirectoryHandle(tag);
+        if (tag === 'delete') { await sub.removeEntry(h.name); r.deleted++; }
+        else { await moveTo(h, sub, dir); r.kept++; }
+      } catch { r.failed.push(h.name); }
+    }
+    for (const tag of ['keep', 'delete']) await dir.removeEntry(tag).catch(() => {}); // non-recursive: only an empty folder goes
+    return r;
+  },
+  text: {
+    empty: 'No images here',
+    rest: n => `The other ${n} stay in “${dir.name}” untouched.`,
+    check: 'Check /keep and /delete',
+    explain: `The pictures you sorted were moved into 2 new folders in “${dir.name}”: keep and delete. ` +
+      `Press DELETE to actually delete the images in delete and put the kept ones back in “${dir.name}”. Or just skip and end here.`,
+    confirm: n => `${n} ${n === 1 ? 'image' : 'images'} will be permanently deleted. This can't be undone.`,
+    confirmButton: n => `Delete ${n}`,
+    result: r => `Deleted ${r.deleted}. ${r.kept} kept back in “${dir.name}”.`,
+  },
+});
 
-async function undo() {
-  const last = history.at(-1);
-  if (!last) return false;
-  const back = await moveTo(last[1], await dir.getDirectoryHandle(last[0]), dir);
-  history.pop();
-  files.splice(i, 0, back);
-  return true;
-}
-
-// End of a folder: permanently delete what was marked delete this session (never other files
-// already in delete/), and move kept pictures back to the folder. Per-file errors don't stop the rest.
-async function cleanup() {
-  const r = { deleted: 0, restored: 0, failed: [] };
-  for (const [tag, h] of history) {
-    try {
-      const sub = await dir.getDirectoryHandle(tag);
-      if (tag === 'delete') { await sub.removeEntry(h.name); r.deleted++; }
-      else { await moveTo(h, sub, dir); r.restored++; }
-    } catch { r.failed.push(h.name); }
+// ---- Immich (only when this page is served by the Immich server itself: same origin, so the
+// browser's Immich login cookie authorizes every call and Immich needs no CORS) ----
+async function api(path, { method = 'GET', body } = {}) {
+  const r = await fetch('/api' + path, {
+    method, body: body && JSON.stringify(body), headers: body ? { 'content-type': 'application/json' } : {},
+  });
+  if (!r.ok) {
+    const m = await r.json().then(j => j.message, () => '');
+    throw new Error(`Immich said ${r.status} to ${method} ${path}${m ? `: ${m}` : ''}`);
   }
-  for (const tag of ['keep', 'delete']) await dir.removeEntry(tag).catch(() => {}); // non-recursive: only an empty folder goes
-  history = [];
-  return r;
+  return r.status === 204 ? null : r.json();
+}
+
+// Every page of a metadata search. Immich ≥3.2 pages by cursor; older servers by page number.
+async function searchAll(body) {
+  const out = [];
+  for (let cursor, page = 1; ;) {
+    const { assets } = await api('/search/metadata', { method: 'POST', body: { ...body, size: 1000, ...(cursor ? { cursor } : { page }) } });
+    out.push(...assets.items);
+    if (!assets.items.length) break;
+    if (assets.nextCursor) cursor = assets.nextCursor;
+    else if (assets.nextPage) page = +assets.nextPage;
+    else break;
+  }
+  return out;
+}
+
+const immichSource = ({ albumId = null, albumName = 'All my photos', albums = IMMICH_ALBUMS } = {}) => {
+  const ids = {}; // tag -> album id, once known
+  async function albumFor(tag, create) {
+    if (!ids[tag]) {
+      // Mine only: someone else's shared album of the same name isn't ours to add to. (Album responses carry no owner id.)
+      const found = (await api('/albums?isOwned=true')).find(a => a.albumName === albums[tag]);
+      ids[tag] = found?.id ?? (create ? (await api('/albums', { method: 'POST', body: { albumName: albums[tag] } })).id : null);
+    }
+    return ids[tag];
+  }
+  // One asset in or out of an album. Already-in / already-out count as done, so retries are harmless.
+  async function setAlbum(tag, a, add) {
+    const id = await albumFor(tag, true);
+    const [res] = await api(`/albums/${id}/assets`, { method: add ? 'PUT' : 'DELETE', body: { ids: [a.id] } });
+    if (!res.success && res.error !== (add ? 'duplicate' : 'not_found'))
+      throw new Error(`Couldn't ${add ? 'add' : 'remove'} ${a.originalFileName} ${add ? 'to' : 'from'} “${albums[tag]}”: ${res.error}`);
+    return a;
+  }
+  return {
+    name: albumName, albumId,
+    async list() {
+      // Photos and videos, newest first, like Immich. Only my own: Immich refuses to trash anyone else's.
+      const [assets, ...sorted] = await Promise.all([
+        searchAll({ withDeleted: false, order: 'desc', ...(albumId ? { albumIds: [albumId] } : { visibility: 'timeline' }) }),
+        ...['keep', 'delete'].map(async tag => { const id = await albumFor(tag, false); return id ? searchAll({ albumIds: [id] }) : []; }),
+      ]);
+      const done = new Set(sorted.flat().map(a => a.id));
+      return assets.filter(a => (a.type === 'IMAGE' || a.type === 'VIDEO') && a.ownerId === immich.id && !a.isTrashed && !done.has(a.id));
+    },
+    label: a => a.originalFileName,
+    // Played muted in the card; Immich serves the original or its transcode here, and the login cookie authorizes it.
+    video: a => a.type === 'VIDEO' ? `/api/assets/${a.id}/video/playback` : null,
+    blob: a => fetch(`/api/assets/${a.id}/thumbnail?size=preview`).then(r => r.ok ? r.blob() : Promise.reject(new Error(r.status))),
+    view: a => window.open(`/photos/${a.id}`, '_blank'),
+    move: (a, tag) => setAlbum(tag, a, true),
+    unmove: (tag, a) => setAlbum(tag, a, false),
+    // Moves this session's deletes to the Immich trash (restorable there), never a hard delete.
+    // Kept photos stay in the keep album, which is how the next run knows to skip them.
+    async finish(history) {
+      const del = history.filter(([tag]) => tag === 'delete').map(([, a]) => a);
+      const r = { deleted: 0, kept: history.length - del.length, failed: [] };
+      if (del.length) {
+        try { await api('/assets', { method: 'DELETE', body: { ids: del.map(a => a.id), force: false } }); r.deleted = del.length; }
+        catch { r.failed = del.map(a => a.originalFileName); }
+      }
+      return r;
+    },
+    text: {
+      empty: 'Nothing left to sort here',
+      rest: n => `The other ${n} stay as they are.`,
+      check: `Check the “${albums.keep}” and “${albums.delete}” albums`,
+      explain: `The photos you sorted were added to 2 albums: “${albums.keep}” and “${albums.delete}”. Nothing is deleted yet. ` +
+        `Press DELETE to move this session's photos in “${albums.delete}” to the Immich trash, where you can still restore them for a while. Or just skip and end here.`,
+      confirm: n => `${n} ${n === 1 ? 'photo' : 'photos'} will be moved to the Immich trash.`,
+      confirmButton: n => `Move ${n} to trash`,
+      result: r => `Moved ${r.deleted} to the trash. ${r.kept} kept in “${albums.keep}”.`,
+    },
+  };
+};
+
+async function openAlbum(id) {
+  const a = id ? await api(`/albums/${id}`) : null;
+  await open(immichSource({ albumId: a?.id, albumName: a?.albumName }));
+}
+
+// Resolves with the chosen value, or '' if cancelled.
+function choose(choices) {
+  const d = $('#pick');
+  $('#albums').replaceChildren(...choices.map(([value, label, extra]) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button' });
+    b.append(label, Object.assign(document.createElement('small'), { textContent: extra ?? '' }));
+    b.onclick = () => d.close(value);
+    return b;
+  }));
+  d.returnValue = '';
+  d.showModal();
+  return new Promise(r => d.addEventListener('close', () => r(d.returnValue), { once: true }));
+}
+
+async function pick() {
+  const folder = async () => open(folderSource(await showDirectoryPicker({ mode: 'readwrite' })));
+  if (!immich?.id) return folder();
+  const skip = new Set(Object.values(IMMICH_ALBUMS));
+  const albums = (await api('/albums')).filter(a => !skip.has(a.albumName))
+    .sort((a, b) => a.albumName.localeCompare(b.albumName, undefined, { numeric: true }));
+  const c = await choose([['all', 'All my photos'], ...albums.map(a => [a.id, a.albumName, `${a.assetCount}`]),
+    ...(window.showDirectoryPicker ? [['folder', 'A folder on this device…']] : [])]);
+  if (c === 'folder') return folder();
+  if (c) return openAlbum(c === 'all' ? null : c);
+}
+
+async function detectImmich() {
+  try { if ((await (await fetch('/api/server/ping')).json()).res !== 'pong') return; } catch { return; }
+  document.documentElement.classList.add('immich');
+  applyTheme();
+  for (const u of document.querySelectorAll('use')) {
+    const alt = u.getAttribute('href') + '-im';
+    if (document.querySelector(alt)) u.setAttribute('href', alt);
+  }
+  $('[data-act=exit]').hidden = false;
+  immich = await api('/users/me').catch(() => 'login');
+}
+
+// Match Immich's own light/dark choice (it keeps it in this localStorage key on the same origin).
+function applyTheme() {
+  let dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  // Immich v3.4.2 stores "light" | "dark" | "system" (JSON) here; "system" means follow the OS, as above.
+  try { const t = JSON.parse(localStorage.getItem('immich-ui-theme')); if (t === 'dark' || t === 'light') dark = t === 'dark'; } catch {}
+  document.documentElement.classList.toggle('dark', dark);
 }
 
 // ---- UI ----
-const urls = new Map(); // handle -> object URL, only for the current and next image
+const urls = new Map(); // item -> object URL, only for the current and next image
 async function url(h) {
   if (!h) return null;
-  if (!urls.has(h)) urls.set(h, await h.getFile().then(URL.createObjectURL, () => null));
+  if (!urls.has(h)) urls.set(h, await src.blob(h).then(URL.createObjectURL, () => null));
   return urls.get(h);
 }
 
 const run = {
-  folder: async () => openDir(await showDirectoryPicker({ mode: 'readwrite' })),
+  folder: pick,
   back: () => step(-1),
   next: () => step(1),
   keep: () => swipe('keep', 1),
   delete: () => swipe('delete', -1),
   undo,
-  view: () => { const u = urls.get(files[i]); if (u) window.open(u, '_blank'); }, // must stay sync for popup blockers
+  view: () => { if (files[i]) src.view(files[i], urls.get(files[i])); }, // must stay sync for popup blockers
   stop,
+  exit: () => { location.href = src?.albumId ? `/albums/${src.albumId}` : '/photos'; },
 };
 
-async function act(name) {
+async function act(name, fn = run[name]) {
   if (busy) return;
   document.body.classList.toggle('busy', busy = true);
   try {
-    await run[name]();
+    await fn();
     if ((name === 'keep' || name === 'delete') && !files.length && history.length) { await render(); await finish(); }
   } catch (e) { if (e.name !== 'AbortError') alert(e.name === 'Error' ? e.message : `${e.name}: ${e.message}`); }
   document.body.classList.toggle('busy', busy = false);
@@ -290,25 +534,21 @@ function ask(title, text, choices) {
 
 // End early: pictures not sorted yet stay where they are; then the same question as when done.
 async function stop() {
-  if (await ask('Stop here?', `You sorted ${total - files.length} of ${total}. The other ${files.length} stay in “${dir.name}” untouched.`,
+  if (await ask('Stop here?', `You sorted ${total - files.length} of ${total}. ${src.text.rest(files.length)}`,
     [['yes', 'Stop'], ['no', 'Keep going', 'calm']]) !== 'yes') return;
   total -= files.length; files = []; i = 0;
-  note = 'Stopped. Check /keep and /delete';
+  note = 'Stopped. ' + src.text.check;
   await finish('Stopped!');
 }
 
 async function finish(title = 'All done!') {
-  const n = history.filter(([tag]) => tag === 'delete').length, where = `“${dir.name}”`;
+  const n = history.filter(([tag]) => tag === 'delete').length;
   let a = await ask(title, 'Do you want to DELETE?', [['yes', 'Yes', 'danger'], ['no', 'No'], ['unsure', "? I'm not sure", 'calm']]);
-  if (a === 'unsure') a = await ask("I'm not sure",
-    `The pictures you sorted were moved into 2 new folders in ${where}: keep and delete. ` +
-    `Press DELETE to actually delete the images in delete and put the kept ones back in ${where}. Or just skip and end here.`,
-    [['yes', 'DELETE', 'danger'], ['no', 'Not now']]);
+  if (a === 'unsure') a = await ask("I'm not sure", src.text.explain, [['yes', 'DELETE', 'danger'], ['no', 'Not now']]);
   if (a !== 'yes') return;
-  if (await ask('Are you sure?', `${n} ${n === 1 ? 'image' : 'images'} will be permanently deleted. This can't be undone.`,
-    [['yes', `Delete ${n}`, 'danger'], ['no', 'Cancel']]) !== 'yes') return;
+  if (await ask('Are you sure?', src.text.confirm(n), [['yes', src.text.confirmButton(n), 'danger'], ['no', 'Cancel']]) !== 'yes') return;
   const r = await cleanup();
-  note = `Deleted ${r.deleted}. ${r.restored} kept back in ${where}.` + (r.failed.length ? ` Couldn't handle: ${r.failed.join(', ')}` : '');
+  note = src.text.result(r) + (r.failed.length ? ` Couldn't handle: ${r.failed.join(', ')}` : '');
 }
 
 function setStamp(p) {
@@ -318,32 +558,43 @@ function setStamp(p) {
 
 async function render() {
   const h = files[i], n = files.length > 1 ? files[(i + 1) % files.length] : null;
-  const [src, nextSrc] = await Promise.all([url(h), url(n)]);
+  const [src_, nextSrc] = await Promise.all([url(h), url(n)]);
   for (const [k, u] of urls) if (k !== h && k !== n) { URL.revokeObjectURL(u); urls.delete(k); }
 
   card.style.transition = 'none';
   card.style.transform = '';
   setStamp(0);
-  img.hidden = !src; if (src) img.src = src;
+  img.hidden = !src_; if (src_) img.src = src_;
+  const v = h && src.video?.(h); // the preview stays underneath as the poster while the video loads
+  if (v && vid.getAttribute('src') !== v) { vid.src = v; vid.play().catch(() => {}); }
+  if (!v && vid.hasAttribute('src')) { vid.removeAttribute('src'); vid.load(); } // stop downloading the old one
+  vid.hidden = !v;
   underImg.hidden = !nextSrc; if (nextSrc) underImg.src = nextSrc;
   void card.offsetWidth; // apply the reset before re-enabling the transition
   card.style.transition = '';
 
-  const done = total - files.length;
-  $('#count').textContent = dir ? `${done}/${total} · ${total ? Math.floor(done * 100 / total) : 0}%` : 'QUIT // QUICK IMAGE TAGGER';
-  $('#name').textContent = h ? `${dir.name}/${h.name}` : dir ? dir.name : '';
-  msg.textContent =
-    !window.showDirectoryPicker ? "This browser can't move files. Use Chrome or Edge (desktop or Android)." :
-    !dir ? 'Pick a folder ↖' :
-    !total ? 'No images here' :
-    !h ? note || 'Done. Check /keep and /delete' :
-    !src ? `Can't read ${h.name}` : '';
+  const done = total - files.length, canPick = window.showDirectoryPicker || immich?.id;
+  $('#count').textContent = src ? `${done}/${total} · ${total ? Math.floor(done * 100 / total) : 0}%` : immich ? 'Skimmer' : 'SKIMMER // SWIPE TO SORT';
+  $('#name').textContent = h ? `${src.name}/${src.label(h)}` : src ? src.name : '';
+  msg.replaceChildren(
+    immich === 'login' && !src ? loginLink() :
+    !canPick ? "This browser can't move files. Use Chrome or Edge (desktop or Android)." :
+    !src ? (immich ? 'Pick an album ↖' : 'Pick a folder ↖') :
+    !total ? src.text.empty :
+    !h ? note || 'Done. ' + src.text.check :
+    !src_ ? `Can't read ${src.label(h)}` : '');
   for (const b of document.querySelectorAll('[data-act]')) {
     const a = b.dataset.act;
-    b.disabled = a === 'folder' ? !window.showDirectoryPicker : a === 'undo' ? !history.length : a === 'stop' ? !history.length || !h : !h;
+    b.disabled = a === 'folder' ? !canPick : a === 'exit' ? !immich : a === 'undo' ? !history.length : a === 'stop' ? !history.length || !h : !h;
   }
 }
-img.onerror = () => { img.hidden = true; msg.textContent = `Can't read ${files[i]?.name}`; };
+function loginLink() {
+  const p = document.createElement('span');
+  p.append('Log in to Immich first, ', Object.assign(document.createElement('a'), { href: '/auth/login', textContent: 'here' }), ', then come back.');
+  return p;
+}
+vid.onerror = () => { vid.hidden = true; }; // keep showing the preview still
+img.onerror = () => { img.hidden = true; msg.textContent = `Can't read ${files[i] ? src.label(files[i]) : ''}`; };
 
 // ---- input ----
 for (const b of document.querySelectorAll('[data-act]')) b.onclick = () => act(b.dataset.act);
@@ -389,11 +640,11 @@ addEventListener('keydown', e => {
   }
   if (document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   const a = Object.keys(keys).find(a => keys[a] === keyName(e));
-  if (a) { e.preventDefault(); act(a); }
+  if (a && (a !== 'exit' || immich)) { e.preventDefault(); act(a); }
 });
 
 function drawKeys() {
-  $('#keymap').replaceChildren(...Object.entries(ACTIONS).map(([a, [label]]) => {
+  $('#keymap').replaceChildren(...Object.entries(ACTIONS).filter(([a]) => a !== 'exit' || immich).map(([a, [label]]) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.setAttribute('aria-pressed', listening === a);
@@ -410,13 +661,16 @@ $('#open-settings').onclick = () => { drawKeys(); $('#settings').showModal(); };
 $('#reset').onclick = () => { keys = { ...DEFAULT_KEYS }; localStorage.removeItem('quit.keys'); drawKeys(); };
 $('#settings').onclose = () => { listening = null; };
 
-// ---- self-test: serve over http (private storage is blocked on file://) and open /#selftest.
+// ---- self-tests. Results go to the card and to document.title, for dev/test.mjs.
+const check = (ok, what) => { if (!ok) throw new Error(what); };
+const openDir = d => open(folderSource(d));
+
+// Folder: serve over http (private storage is blocked on file://) and open /#selftest.
 // Runs in the browser's private storage, never on your files.
 async function selftest() {
   const root = await navigator.storage.getDirectory();
-  const d = await root.getDirectoryHandle('quit-selftest-' + Date.now(), { create: true });
+  const d = await root.getDirectoryHandle('skimmer-selftest-' + Date.now(), { create: true });
   const put = async (dd, name) => { const w = await (await dd.getFileHandle(name, { create: true })).createWritable(); await w.write(name); await w.close(); };
-  const check = (ok, what) => { if (!ok) throw new Error(what); };
   try {
     for (const name of ['b10.JPG', 'b9.jpg', 'a.png', 'c.gif', 'notes.txt']) await put(d, name);
     await openDir(d);
@@ -438,7 +692,7 @@ async function selftest() {
     await put(await d.getDirectoryHandle('delete'), 'old.png'); // not marked this session: must survive
     for (const tag of ['keep', 'delete', 'delete', 'keep']) await swipe(tag, 1);
     const r = await cleanup();
-    check(r.deleted === 2 && r.restored === 2 && await exists(d, 'a.png') && await exists(d, 'c.gif') &&
+    check(r.deleted === 2 && r.kept === 2 && await exists(d, 'a.png') && await exists(d, 'c.gif') &&
       !await exists(d, 'b9.jpg') && !await exists(d, 'b10.JPG'), 'cleanup');
     check(await exists(await d.getDirectoryHandle('delete'), 'old.png') &&
       !await d.getDirectoryHandle('keep').then(() => true, () => false), 'cleanup spares other files');
@@ -447,13 +701,105 @@ async function selftest() {
     return 'SELFTEST FAIL: ' + e.message;
   } finally {
     await root.removeEntry(d.name, { recursive: true });
-    dir = null; files = []; total = 0; history = [];
+    src = null; files = []; total = 0; history = [];
   }
 }
 
-drawKeys(); // also gives the icon buttons their labels and tooltips
-if (location.hash === '#selftest') selftest().catch(e => 'SELFTEST FAIL: ' + e.message).then(async r => { await render(); msg.textContent = r; });
-else render();
+// Immich: open /skimmer/#selftest-immich while logged in to a DEV Immich. It uploads its own 3 test
+// pictures and 1 video and uses its own "Skimmer selftest" albums, then permanently deletes all of those.
+// It never touches other photos or the real Skimmer albums, but it does briefly add them to the library.
+async function selftestImmich() {
+  check(immich?.id, 'not logged in to Immich');
+  const stamp = Date.now(), uploaded = [], made = [];
+  const albums = { keep: `Skimmer selftest keep ${stamp}`, delete: `Skimmer selftest delete ${stamp}` };
+  const canvas = () => Object.assign(document.createElement('canvas'), { width: 64, height: 64 });
+  const picture = color => new Promise(r => {
+    const c = canvas(), g = c.getContext('2d');
+    g.fillStyle = color; g.fillRect(0, 0, 64, 64); g.fillStyle = '#000'; g.fillText(String(stamp), 4, 32);
+    c.toBlob(r, 'image/png');
+  });
+  const video = () => new Promise((r, fail) => { // ~1 s of changing colours, recorded right here
+    const c = canvas(), g = c.getContext('2d'), rec = new MediaRecorder(c.captureStream(10), { mimeType: 'video/webm' }), parts = [];
+    let f = 0; const t = setInterval(() => { g.fillStyle = `hsl(${f++ * 36} 80% 50%)`; g.fillRect(0, 0, 64, 64); }, 100);
+    rec.ondataavailable = e => parts.push(e.data);
+    rec.onstop = () => { clearInterval(t); r(new Blob(parts, { type: 'video/webm' })); };
+    rec.onerror = fail;
+    rec.start(); setTimeout(() => rec.stop(), 1200);
+  });
+  const upload = async (blob, name, n) => {
+    const f = new FormData(), when = new Date(stamp + n * 1000).toISOString(); // distinct times: newest-first order is checked
+    f.append('assetData', blob, name);
+    f.append('fileCreatedAt', when); f.append('fileModifiedAt', when);
+    f.append('deviceAssetId', `skimmer-selftest-${stamp}-${n}`); f.append('deviceId', 'skimmer-selftest');
+    const r = await fetch('/api/assets', { method: 'POST', body: f });
+    check(r.ok, `upload ${name}: ${r.status}`);
+    const { id } = await r.json();
+    uploaded.push(id);
+    return id;
+  };
+  const inAlbum = async name => {
+    const a = (await api('/albums')).find(x => x.albumName === name);
+    return a ? (await searchAll({ albumIds: [a.id] })).map(x => x.id).sort().join() : '';
+  };
+  try {
+    const p1 = await upload(await picture('#f00'), `skimmer-selftest-${stamp}-1.png`, 1);
+    const p2 = await upload(await picture('#0f0'), `skimmer-selftest-${stamp}-2.png`, 2);
+    const p3 = await upload(await picture('#00f'), `skimmer-selftest-${stamp}-3.png`, 3);
+    const v4 = await upload(await video(), `skimmer-selftest-${stamp}-4.webm`, 4);
+    const album = await api('/albums', { method: 'POST', body: { albumName: `Skimmer selftest source ${stamp}`, assetIds: uploaded } });
+    made.push(album.id);
+    const s = () => immichSource({ albumId: album.id, albumName: album.albumName, albums });
+
+    await open(s());
+    check(files.map(a => a.id).join() === [v4, p3, p2, p1].join(), `list: photos and videos, newest first (got ${files.length})`);
+    const play = await fetch(src.video(files[0]), { headers: { range: 'bytes=0-1023' } });
+    check(play.ok && src.video(files[1]) === null, `video plays by login cookie (${play.status})`);
+    let preview = null; // previews are made by a background job, so give it a moment
+    for (let t = 0; t < 30 && !preview; t++) preview = await src.blob(files[1]).catch(() => new Promise(r => setTimeout(r, 1000, null)));
+    check(preview?.size > 0 && preview.type.startsWith('image/'), 'preview by login cookie');
+
+    await swipe('keep', 1);                       // v4 -> keep
+    await swipe('keep', 1);                       // p3 -> keep
+    await swipe('delete', -1);                    // p2 -> delete
+    check(await inAlbum(albums.keep) === [v4, p3].sort().join() && await inAlbum(albums.delete) === p2, 'albums after swipes');
+    await src.move({ id: p3, originalFileName: 'x' }, 'keep'); // already there: must not throw
+    check(await undo() && await inAlbum(albums.delete) === '' && files[i].id === p2 && files.length === 2, 'undo');
+    await swipe('delete', -1);
+    await open(s());
+    const names = { [p1]: 'p1', [p2]: 'p2', [p3]: 'p3', [v4]: 'v4' };
+    check(files.length === 1 && files[0].id === p1, `sorted ones skipped next time (left: ${files.map(a => names[a.id] ?? a.id)}; ` +
+      `keep album: ${(await inAlbum(albums.keep)).split(',').map(id => names[id] ?? id)}; delete album: ${(await inAlbum(albums.delete)).split(',').map(id => names[id] ?? id)})`);
+
+    await open(s());
+    await swipe('delete', -1);                    // p1 -> delete, this session
+    const r = await cleanup();
+    const trashed = async id => (await api(`/assets/${id}`)).isTrashed;
+    check(r.deleted === 1 && await trashed(p1) && !await trashed(p2) && !await trashed(p3) && !await trashed(v4),
+      'finish trashes only this session\'s deletes');
+    return 'SELFTEST IMMICH PASS';
+  } catch (e) {
+    return 'SELFTEST IMMICH FAIL: ' + e.message;
+  } finally {
+    if (uploaded.length) await api('/assets', { method: 'DELETE', body: { ids: uploaded, force: true } }).catch(() => {});
+    for (const a of await api('/albums').catch(() => []))
+      if (made.includes(a.id) || Object.values(albums).includes(a.albumName)) await api(`/albums/${a.id}`, { method: 'DELETE' }).catch(() => {});
+    src = null; files = []; total = 0; history = [];
+  }
+}
+
+(async () => {
+  await detectImmich();
+  drawKeys(); // also gives the icon buttons their labels and tooltips
+  const test = { '#selftest': selftest, '#selftest-immich': selftestImmich }[location.hash];
+  if (test) {
+    const r = await test().catch(e => 'SELFTEST FAIL: ' + e.message);
+    await render(); msg.textContent = r; document.title = r;
+    return;
+  }
+  const album = new URLSearchParams(location.search).get('album'); // from the "Quick delete" button on an Immich album
+  if (album && immich?.id) await act('folder', () => openAlbum(album));
+  else await render();
+})();
 </script>
 </body>
 </html>
