@@ -17,7 +17,7 @@ Never developed against the real Immich. `dev/` runs a disposable Immich **v3.4.
 One-time setup (Docker in WSL): `sudo dev/install-docker.sh`, then open a new terminal.
 
 ```sh
-dev/dev.sh up      # start + seed: http://localhost:2283 (login dev@quit.test / quit-dev), Skimmer at /skimmer/
+dev/dev.sh up      # start + seed: http://localhost:2283 (login dev@skimmer.test / skimmer-dev), Skimmer at /skimmer/
 dev/dev.sh test    # THE check: folder + Immich self-tests and the album button, headless
 dev/dev.sh shots   # screenshots of the Immich look, light and dark, into dev/shots/
 dev/dev.sh down    # stop, keep data
@@ -33,8 +33,7 @@ then permanently deletes all of them. Run it against the dev Immich only.
 ## Install kit
 
 `deploy/nginx.conf` + `deploy/compose.example.yml` are what users install (see README). The dev stack mounts the same
-`deploy/nginx.conf`, so `dev.sh test` covers it. Some dev names still say "quit" (compose project, dev login
-`dev@quit.test` / `quit-dev`, DB password) because changing them would orphan the existing dev data; they're never seen by users.
+`deploy/nginx.conf`, so `dev.sh test` covers it.
 
 ## Going to prod on cofre (not done)
 

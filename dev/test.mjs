@@ -7,7 +7,7 @@ import { readdirSync, existsSync, mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 
 const [mode = 'immich', BASE = 'http://localhost:2283'] = process.argv.slice(2);
-const DEV_USER = { email: 'dev@quit.test', password: 'quit-dev' }; // see seed.mjs
+const DEV_USER = { email: 'dev@skimmer.test', password: 'skimmer-dev' }; // see seed.mjs
 
 // Use the newest headless shell Playwright already has cached, so no browser download is needed.
 function browserPath() {

@@ -4,7 +4,7 @@ Skimmer
 Swipe through photos: right to keep, left to delete. Works on an [Immich](https://immich.app) album or on a folder on your computer.
 Nothing is deleted while you swipe; at the end you confirm once, and with Immich the deletes go to the Immich trash.
 
-I want to bring a tinder-like experience to curating photo albums. In a common camera roll you'll have receipts, family moments, random signs, important docs and miniatures make it difficult to know from the grid and normal scroll-delete-confirm flow is very slow to traverse 100's of files. Also, Immich is a great place to hold this feature for 2 reasons: immich users are already people who care about storage and have some experience in using different tools; and [my web version](https://blog.marcelloavila.com/tools/quit/) doesn't have the access to phone data as easily.
+I want to bring a tinder-like experience to curating photo albums. In a common camera roll you'll have receipts, family moments, random signs, important docs and miniatures make it difficult to know from the grid and normal scroll-delete-confirm flow is very slow to traverse 100's of files. Also, Immich is a great place to hold this feature for 2 reasons: immich users are already people who care about storage and have some experience in using different tools; and [my web version](https://blog.marcelloavila.com/tools/skimmer/) doesn't have the access to phone data as easily.
 
 ## With Immich
 
@@ -43,7 +43,7 @@ its pages, the worst case is that the button disappears; `/skimmer/` keeps worki
 
 ## With a folder
 
-Use the hosted version at **[blog.marcelloavila.com/tools/quit](https://blog.marcelloavila.com/tools/quit/)**, or open `index.html` in
+Use the hosted version at **[blog.marcelloavila.com/tools/skimmer](https://blog.marcelloavila.com/tools/skimmer/)**, or open `index.html` in
 **Chrome or Edge** (desktop or Android). One file, no install, no server. Firefox and Safari can't write to local folders, so they get a notice instead.
 
 <p>

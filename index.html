@@ -241,7 +241,8 @@ const ACTIONS = {
 };
 const DEFAULT_KEYS = Object.fromEntries(Object.entries(ACTIONS).map(([a, [, k]]) => [a, k]));
 let keys = { ...DEFAULT_KEYS };
-try { Object.assign(keys, JSON.parse(localStorage.getItem('quit.keys') /* key kept from QUIT, so saved keys survive the rename */)); } catch {}
+const KEYS_STORE = 'skimmer.keys', OLD_KEYS_STORE = 'quit.keys'; // the old name is still read, so keys saved before the rename survive
+try { Object.assign(keys, JSON.parse(localStorage.getItem(KEYS_STORE) ?? localStorage.getItem(OLD_KEYS_STORE))); } catch {}
 
 const card = $('#card'), img = $('#card img'), vid = $('#card video'), underImg = $('#under img'), msg = $('#msg');
 // src: where pictures come from (folderSource or immichSource). files: what's left to sort, as that source's items.
@@ -633,7 +634,7 @@ addEventListener('keydown', e => {
       const k = keyName(e), other = Object.keys(keys).find(a => keys[a] === k);
       if (other) keys[other] = keys[listening]; // swap so no key is bound twice
       keys[listening] = k;
-      localStorage.setItem('quit.keys', JSON.stringify(keys));
+      localStorage.setItem(KEYS_STORE, JSON.stringify(keys));
     }
     listening = null;
     return drawKeys();
@@ -658,7 +659,7 @@ function drawKeys() {
   }
 }
 $('#open-settings').onclick = () => { drawKeys(); $('#settings').showModal(); };
-$('#reset').onclick = () => { keys = { ...DEFAULT_KEYS }; localStorage.removeItem('quit.keys'); drawKeys(); };
+$('#reset').onclick = () => { keys = { ...DEFAULT_KEYS }; localStorage.removeItem(KEYS_STORE); localStorage.removeItem(OLD_KEYS_STORE); drawKeys(); };
 $('#settings').onclose = () => { listening = null; };
 
 // ---- self-tests. Results go to the card and to document.title, for dev/test.mjs.

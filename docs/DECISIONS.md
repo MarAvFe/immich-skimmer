@@ -20,7 +20,7 @@ Format: reading taken — reason — how to change.
 
 ## Skimmer (2026-12-02)
 
-- **Renamed QUIT → Skimmer** (owner's choice), including the Immich albums ("Skimmer keep"/"Skimmer delete") and the path `/skimmer/`, while nothing is installed anywhere yet. Kept: the hosted folder URL `/tools/quit/` (lives on the blog, not here), the `quit.keys` localStorage key (saved keys survive), and dev-only names (compose project, dev login, DB password: renaming would orphan dev data). — Search for `quit` to find what's left.
+- **Renamed QUIT → Skimmer everywhere** (owner: "rename as skimmer everywhere"): the Immich albums, the path `/skimmer/`, the GitHub repo, the hosted page (blog `/tools/skimmer/`, with a permanent redirect from `/tools/quit/` in the blog's `vercel.json`) and the dev stack (old dev data moved to `dev/immich/data.old-*`). Saved keys move from `quit.keys` to `skimmer.keys`; the old key is still read. — Undo per piece: the blog redirect, `KEYS_STORE` in `index.html`.
 - **Install = an nginx container in front of Immich (`deploy/`), not instructions per proxy** — one tested path that works behind any HTTPS proxy, and it also solves the button on cofre (stock Caddy can't rewrite pages). The dev stack mounts the same `deploy/nginx.conf`, so the tests cover what users install. — Users who want no button remove the 2 marked lines in `deploy/nginx.conf`.
 - **List on awesome.immich.app (Immich's own list), not tlwhittaker/awesome-immich** — the latter had no merges since 2026-01-09 and 19 open PRs. Tagged `Vibe-Coded`, as their reviewers require. — Entry text lives in `docs/my-voice.md` (not committed).
 - **MIT licence, copyright "Marcello Avila"** — owner's default licence. — `LICENSE`.

@@ -1,7 +1,7 @@
 # Throwaway dev Immich for Skimmer. Never point this at real photos.
 # Same Immich version as cofre, with deploy/nginx.conf in front exactly as users install it.
 # Based on Immich's v3.4.2 release docker-compose.yml; machine learning left out (slow, not needed).
-name: quit-dev-immich
+name: skimmer-dev-immich
 
 services:
   proxy:

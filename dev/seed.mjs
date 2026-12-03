@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 
 const BASE = process.argv[2] || 'http://localhost:2283';
 const VIDEO = process.argv[3] || 'immich/data/sample.mp4';
-const DEV_USER = { email: 'dev@quit.test', password: 'quit-dev', name: 'Dev' }; // dev Immich only; also in test.mjs
+const DEV_USER = { email: 'dev@skimmer.test', password: 'skimmer-dev', name: 'Dev' }; // dev Immich only; also in test.mjs
 
 async function api(path, { method = 'GET', body, token, form } = {}) {
   const headers = token ? { authorization: `Bearer ${token}` } : {};
@@ -48,14 +48,14 @@ if (!(await api('/albums', { token })).some(a => a.albumName === SAMPLE)) {
     const [w, h] = n % 3 ? [1080, 2340] : [1920, 1080]; // phone and desktop screenshot shapes
     form.append('assetData', new Blob([png(w, h, color, n)], { type: 'image/png' }), `Screenshot_2026-11-${String(n + 1).padStart(2, '0')}.png`);
     form.append('fileCreatedAt', when); form.append('fileModifiedAt', when);
-    form.append('deviceAssetId', `quit-seed-${n}`); form.append('deviceId', 'quit-seed');
+    form.append('deviceAssetId', `skimmer-seed-${n}`); form.append('deviceId', 'skimmer-seed');
     ids.push((await api('/assets', { method: 'POST', token, form })).id);
   }
   if (existsSync(VIDEO)) { // made by dev.sh with the ffmpeg inside the Immich container
     const when = new Date(Date.UTC(2026, 10, 20, 12)).toISOString(), form = new FormData();
     form.append('assetData', new Blob([readFileSync(VIDEO)], { type: 'video/mp4' }), 'Screen_recording_2026-11-20.mp4');
     form.append('fileCreatedAt', when); form.append('fileModifiedAt', when);
-    form.append('deviceAssetId', 'quit-seed-video'); form.append('deviceId', 'quit-seed');
+    form.append('deviceAssetId', 'skimmer-seed-video'); form.append('deviceId', 'skimmer-seed');
     ids.push((await api('/assets', { method: 'POST', token, form })).id);
   }
   await api('/albums', { method: 'POST', token, body: { albumName: SAMPLE, assetIds: ids } });
