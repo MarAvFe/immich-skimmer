@@ -1,10 +1,11 @@
-// Runs Skimmer's in-page self-tests in a headless browser; exits non-zero on any failure.
+// Runs Skimmer's self-tests (selftest.js, added to the page from here) in a headless browser; exits non-zero on any failure.
 // Usage: node test.mjs folder [base]   folder self-test (any http server serving index.html at base/)
 //        node test.mjs immich [base]   folder + Immich self-tests and the album button, against the dev Immich
 //        node test.mjs shots  [base]   screenshots of the Immich look into dev/shots/
 import { chromium } from 'playwright-core';
 import { readdirSync, existsSync, mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 
 const [mode = 'immich', BASE = 'http://localhost:2283'] = process.argv.slice(2);
 const DEV_USER = { email: 'dev@skimmer.test', password: 'skimmer-dev' }; // see seed.mjs
@@ -25,14 +26,12 @@ page.on('dialog', d => { errors.push('alert: ' + d.message()); d.dismiss(); });
 let failed = false;
 const report = (ok, what) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${what}`); if (!ok) failed = true; };
 
-async function selftest(path, pass) {
-  // Via about:blank: going from /skimmer/#selftest to /skimmer/#selftest-immich directly is only a hash
-  // change, so the page wouldn't reload and the old result would be read again.
-  await page.goto('about:blank');
+async function selftest(path, fn, pass) {
   await page.goto(BASE + path);
-  await page.waitForFunction(() => document.title.startsWith('SELFTEST'), null, { timeout: 120_000 });
-  const t = await page.title();
-  report(t === pass, `${path} → ${t}`);
+  await page.locator('[data-act=keep][aria-label]').waitFor(); // labelled once the page has finished looking for Immich
+  await page.addScriptTag({ path: fileURLToPath(new URL('selftest.js', import.meta.url)) });
+  const r = await page.evaluate(`${fn}()`);
+  report(r === pass, `${path} ${fn} → ${r}`);
 }
 
 async function login() { // sets the Immich login cookie, as a real login in the browser does
@@ -43,12 +42,12 @@ const sampleAlbum = async () =>
   (await (await page.request.get(BASE + '/api/albums')).json()).find(a => a.albumName === 'Screenshots (sample)');
 
 try {
-  if (mode === 'folder') await selftest('/#selftest', 'SELFTEST PASS');
+  if (mode === 'folder') await selftest('/', 'selftest', 'SELFTEST PASS');
 
   if (mode === 'immich') {
-    await selftest('/skimmer/#selftest', 'SELFTEST PASS'); // the folder source still works when served by Immich
+    await selftest('/skimmer/', 'selftest', 'SELFTEST PASS'); // the folder source still works when served by Immich
     await login();
-    await selftest('/skimmer/#selftest-immich', 'SELFTEST IMMICH PASS');
+    await selftest('/skimmer/', 'selftestImmich', 'SELFTEST IMMICH PASS');
 
     const album = await sampleAlbum();
     await page.goto(`${BASE}/albums/${album.id}`);

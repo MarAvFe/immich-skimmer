@@ -6,8 +6,11 @@ Design notes: [docs/SPEC-immich.md](docs/SPEC-immich.md), choices and how to und
 ## Folder source
 
 ```sh
-python3 -m http.server          # then open http://localhost:8000/#selftest
+python3 -m http.server                              # then open http://localhost:8000
+node dev/test.mjs folder http://localhost:8000      # folder self-test, headless (npm install in dev/ once)
 ```
+
+The self-tests live in `dev/selftest.js`. The page users get doesn't contain them; `dev/test.mjs` adds them to the page it opens.
 
 ## Immich source: throwaway local Immich
 
@@ -27,7 +30,7 @@ dev/dev.sh reset   # stop and move the data aside (dev/immich/data.old-<time>/)
 `dev.sh test` uses Playwright's cached headless Chrome (`~/.cache/ms-playwright`); if there is none, run
 `npx playwright-core install chromium-headless-shell` in `dev/` once.
 
-The Immich self-test (`/skimmer/#selftest-immich`) uploads 3 tiny pictures and 1 video and makes its own `Skimmer selftest …` albums,
+The Immich self-test uploads 3 tiny pictures and 1 video and makes its own `Skimmer selftest …` albums,
 then permanently deletes all of them. Run it against the dev Immich only.
 
 ## Install kit
