@@ -26,6 +26,7 @@ Format: reading taken — reason — how to change.
 - **MIT licence, copyright "Marcello Avila"** — owner's default licence. — `LICENSE`.
 - **Immich side in its own repo, `immich-skimmer`, split from `skimmer` (the web folder tool)** — owner: the web README was perfect and the Immich material made it worse; they are different audiences. The page here keeps the folder code too (one file, same swipes), but its README is Immich-only. — The web repo is MarAvFe/skimmer; the blog hosts the web version.
 - **Self-tests kept out of the shipped page, not switched off by a dev flag (2026-12-16)** — an Immich maintainer asked for dev-only on PR 1044; a `localhost` check would still let them run on a real Immich opened at localhost. — To run them from the address bar again, move `dev/selftest.js` back into `index.html` and check `location.hash` at the end.
+- **README screenshots use CC0 photos from Wikimedia Commons (2026-12-16)** — owner wanted landscapes and city scenes instead of striped samples; the images are public, so no personal photos. — Upload other photos to an album in the dev Immich and retake `docs/screenshot-immich-*.png` at 1280×800.
 
 ## Open
 
